@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- The logo, 1200 × 720. The o in Shove is a puck. scripts/artwork.mjs takes its picture. -->
+<meta charset="utf-8" />
+<body></body>
+<script src="draw.js"></script>
+<script>
+  const o = { width: 196, edge: '<circle cy="-78" r="96"/>', draw: puck(0, -78, 100, RED, { shadow: false, look: [1, 0.2] }) }
+  logo({ fill: BLUE, stitch: BLUE, tag: 'Push your luck.', tagWidth: 530, lines: [{ y: 290, size: 290, parts: ['Sh', o, 've'] }, { y: 550, size: 310, parts: ['It'], color: RED }] })
+</script>

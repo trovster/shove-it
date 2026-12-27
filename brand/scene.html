@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The scoring end of the table from above: scene.html is the artwork, scene.html?card the social card. A picture until the game can pose for its own. -->
+<meta charset="utf-8" />
+<body></body>
+<script src="draw.js"></script>
+<script>
+  const T = 190, B = 1010, planks = ['#efb96f', '#e9ae60', '#f2c07a', '#e6a959', '#efb567', '#ebb164', '#f1bd74'], h = (B - T) / planks.length, END = 2210, lines = [1420, 1720, 1985]
+  const trail = (x, y, r, long, color) => `<path d="M${x - long} ${y}L${x} ${y - r}V${y + r}Z" fill="${color}" opacity="0.28"/>${[-0.6, 0.1, 0.7].map(k => `<path d="M${x - long * 0.9} ${y + r * k}H${x - r}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.45"/>`).join('')}`
+  scene(`
+    ${cover('<rect width="2400" height="1200"/>', '#54201f', 'felt')}
+    <g opacity="0.24" fill="none" stroke="#f0b13c" stroke-width="7">${[60, 1140].map(y => Array.from({ length: 21 }, (_, i) => `<path transform="translate(${i * 124} ${y})" d="M0-36L36 0 0 36-36 0ZM0-16L16 0 0 16-16 0Z"/>`).join('')).join('')}</g>
+    <rect x="-40" y="112" width="2430" height="1002" rx="40" fill="#000" opacity="0.6" filter="url(#blur)"/>
+    ${cover('<rect x="-60" y="96" width="2424" height="1008" rx="40"/>', '#6f3516', 'wood')}<rect x="-60" y="96" width="2424" height="1008" rx="40" fill="none" stroke="#2e1206" stroke-width="8"/><rect x="-60" y="108" width="2412" height="984" rx="30" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="5"/>
+    <rect x="-60" y="140" width="2354" height="920" rx="22" fill="#1c0d08"/><rect x="-60" y="140" width="2354" height="34" fill="#000" opacity="0.5"/>
+    <rect x="-60" y="${T + 14}" width="${END + 74}" height="${B - T + 14}" fill="#000" opacity="0.7" filter="url(#blur)"/>
+    ${planks.map((c, i) => cover(`<rect x="-60" y="${T + i * h}" width="${END + 60}" height="${h + 1}"/>`, c, 'wood', 0.9)).join('')}
+    <g stroke="#9a5f25" stroke-width="3" opacity="0.7">${planks.slice(1).map((_, i) => `<path d="M-60 ${T + (i + 1) * h}H${END}"/>`).join('')}</g>
+    <rect x="-60" y="${T}" width="${END + 60}" height="${B - T}" fill="url(#gloss)"/>
+    <g stroke="#7a1d1a" stroke-width="10">${lines.map(x => `<path d="M${x} ${T}V${B}"/>`).join('')}</g>
+    <g font-size="240" text-anchor="middle" fill="#7a1d1a" opacity="0.85">${[1, 2, 3].map((n, i) => `<text transform="translate(${[1570, 1853, 2098][i]} 600) rotate(90)" y="84">${n}</text>`).join('')}</g>
+    <g fill="#7a1d1a" opacity="0.6">${[0, 1, 2, 3].map(i => `<path d="M${150 + i * 90} 540l52 60-52 60h26l52-60-52-60z"/>`).join('')}</g>
+    ${trail(1560, 905, 60, 700, BLUE)}
+    ${puck(2222, 330, 72, RED, { look: [-0.6, 0.9] })}${puck(1840, 300, 72, BLUE, { look: [0.8, 0.5] })}${puck(1722, 868, 72, RED, { look: [-1, 0.2] })}${puck(2000, 700, 72, BLUE, { look: [-1, -0.2] })}${puck(1250, 285, 72, RED, { look: [0.7, 0.8] })}
+    ${puck(1570, 905, 72, BLUE, { look: [1, -0.2] })}${puck(330, 330, 72, RED, { look: [0.9, 0.6], lid: 0.4 })}
+    <g stroke="#ffe9a8" stroke-width="8" stroke-linecap="round"><path d="M1628 800l-14-40M1652 790l6-44M1668 976l14 40M1644 984l-4 44"/></g>`,
+    { defs: `<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.18"/><stop offset="0.18" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#5a2a08" stop-opacity="0.3"/></linearGradient>`, x: 0.46 })
+</script>
