@@ -8,7 +8,7 @@
 <br>
 [Find out more](https://games.trovster.com/shove-it/)
 
-Table shuffleboard from above. Four red pucks, four blue ones and one long, slippery table. One of the games at the Dog & Duffer, a local English pub: everyone’s welcome, nobody’s good.
+Table shuffleboard from above. Four red pucks, four blue ones and one long, slippery table. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
 **It isn’t built yet.** The project is set up, with its artwork, and opens on its logo.
 
