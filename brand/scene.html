@@ -22,7 +22,9 @@
     <g stroke="#7a1d1a" stroke-width="10">${lines.map(x => `<path d="M${x} ${T}V${B}"/>`).join('')}</g>
     <g font-size="240" text-anchor="middle" fill="#7a1d1a" opacity="0.85">${[1, 2, 3].map((n, i) => `<text transform="translate(${[1570, 1853, 2098][i]} 600) rotate(90)" y="84">${n}</text>`).join('')}</g>
     ${trail(1560, 905, 60, 700, BLUE)}
-    ${puck(2222, 330, 72, RED, { look: [-0.6, 0.9] })}${puck(1840, 300, 72, BLUE, { look: [0.8, 0.5] })}${puck(1722, 868, 72, RED, { look: [-1, 0.2] })}${puck(2000, 700, 72, BLUE, { look: [-1, -0.2] })}${puck(1575, 290, 72, RED, { look: [0.7, 0.8] })}
+    <!-- Half off the end, and worried about it. -->
+    ${puck(2222, 330, 72, RED, { look: [0.85, 0.6], brow: -0.32 })}<g transform="translate(2222 330)"><path d="M-17 38q6-11 12-4t11 0 11 4" fill="none" stroke="#17130f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-54-40c-9 13-13 19-13 26a13 13 0 0 0 26 0c0-7-4-13-13-26Z" fill="#a9dcf7" stroke="#2d6f9b" stroke-width="3"/><path d="M-60-13a7 7 0 0 0 4 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+    ${puck(1840, 300, 72, BLUE, { look: [0.8, 0.5] })}${puck(1722, 868, 72, RED, { look: [-1, 0.2] })}${puck(2000, 700, 72, BLUE, { look: [-1, -0.2] })}${puck(1575, 290, 72, RED, { look: [0.7, 0.8] })}
     ${puck(1570, 905, 72, BLUE, { look: [1, -0.2] })}
     <g stroke="#ffe9a8" stroke-width="8" stroke-linecap="round"><path d="M1628 800l-14-40M1652 790l6-44M1668 976l14 40M1644 984l-4 44"/></g></g>`,
     { defs: carpet + `<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.18"/><stop offset="0.18" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#5a2a08" stop-opacity="0.3"/></linearGradient>`, x: 0.33 })
