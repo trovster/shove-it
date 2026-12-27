@@ -10,11 +10,22 @@
 
 Table shuffleboard from above. Four red pucks, four blue ones and one long, slippery table. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
-**It isn’t built yet.** The project is set up, with its artwork, and opens on its logo.
+- **The Plank** is a shuffleboard table: furthest scores, hanging over the end is worth 4, and it’s first to 15.
+- **The Rink** is a curling sheet: nearest the middle scores, and it’s first to 6.
+- **Play** the computer, on Easy, Medium or Hard, or a friend on the same device.
+
+| | Touch and mouse | Keyboard |
+| --- | --- | --- |
+| **Line it up** | Drag sideways | <kbd>←</kbd> <kbd>→</kbd> |
+| **Shove** | Pull back a little, then push forwards: it goes at the red line | Hold <kbd>↑</kbd> for power, aim with <kbd>←</kbd> <kbd>→</kbd>, and let go |
+| **Change your mind** | Stop | <kbd>Esc</kbd> |
+| **See the far end** | Press the little table | |
 
 ## Development
 
-Use Node 24 (`.nvmrc`). Run `npm ci`, then `npm run dev`. `npm test` runs the tests, and `npm run build` type-checks and builds `dist/`.
+Use Node 24 (`.nvmrc`). Run `npm ci`, then `npm run dev`. `npm test` runs the tests, and `npm run build` type-checks and builds `dist/`. `node tests/bots.mjs` plays the computer’s levels against each other: use it after changing a number in `src/sim`.
+
+Options for looking at things: `?board=rink`, `?level=hard` (or `friend`), `?score=14-13`, `?pucks=1` and `?stats`.
 
 ## GitHub Pages
 

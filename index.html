@@ -107,10 +107,61 @@
   </head>
   <body>
     <div id="app" data-state="title">
+      <canvas id="scene" role="img" aria-label="A long shuffleboard table from above, with blue and red pucks that have googly eyes"></canvas>
+
+      <svg class="sprite" aria-hidden="true">
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/></symbol>
+        <symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 3.800V5.700L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 3.800V5.700L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      </svg>
+
       <main id="title">
         <h1><img class="logo" src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Shove It: Push your luck." /></h1>
-        <p>Not open yet. Somebody’s still sanding the table.</p>
+        <div class="choose mat">
+          <fieldset class="pictures" id="boards"><legend>Board</legend></fieldset>
+          <p id="board-line" class="line" role="status"></p>
+          <fieldset class="levels" id="who"><legend>Who’s playing</legend></fieldset>
+          <p id="who-line" class="line" role="status"></p>
+          <button id="go" class="big" type="button">Shove off</button>
+        </div>
       </main>
+
+      <div id="hud">
+        <div id="scores" aria-hidden="true"><p class="you"><b id="yours"></b><i></i></p><p class="them"><b id="theirs"></b><i></i></p></div>
+        <button id="pause" class="round" type="button" aria-label="Pause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button id="strip" type="button" aria-label="Look at the other end"><canvas></canvas></button>
+        <div id="marks" aria-hidden="true"></div>
+        <p id="remark" class="mat" aria-hidden="true"></p>
+        <p id="hint"></p>
+        <div id="power" aria-hidden="true"><i></i></div>
+      </div>
+      <p id="status" class="unseen" role="status"></p>
+
+      <section id="results" class="screen" aria-labelledby="end">
+        <div class="card mat">
+          <h2 id="end"></h2>
+          <p id="verdict"></p>
+          <p class="final"><span class="unseen">Blue </span><b id="blue" class="you"></b><i aria-hidden="true">–</i><span class="unseen"> red </span><b id="red" class="them"></b></p>
+          <div class="row"><button id="again" class="big" type="button"><span></span></button><button id="home" class="small" type="button"><span>Change things</span></button></div>
+        </div>
+      </section>
+
+      <section id="paused" class="screen" aria-labelledby="paused-title">
+        <div class="card mat">
+          <h2 id="paused-title">Hold my pint.</h2>
+          <dl class="for-touch"><div><dt>Shove</dt><dd>Pull back a little, then push forwards. It goes at the red line.</dd></div><div><dt>Look</dt><dd>Tap the little table to see the far end.</dd></div></dl>
+          <dl class="for-keys">
+            <div><dt>Mouse</dt><dd>Hold, pull back a little, then push forwards.</dd></div>
+            <div><dt>Keys</dt><dd><kbd>←</kbd><kbd>→</kbd> line it up. Hold <kbd>↑</kbd> for power, and let go. <kbd>Esc</kbd> changes your mind.</dd></div>
+            <div><dt>Pause, mute</dt><dd><kbd>P</kbd> <kbd>M</kbd></dd></div>
+          </dl>
+          <p id="rules"></p>
+          <button id="resume" class="big" type="button">Carry on</button>
+          <div class="row"><button id="leave" class="small" type="button">Leave the game</button></div>
+        </div>
+      </section>
+
+      <nav class="top" aria-label="Game"><button id="mute" class="round" type="button" aria-pressed="false" aria-label="Mute"><svg class="on" aria-hidden="true"><use href="#i-on"/></svg><svg class="off" aria-hidden="true"><use href="#i-off"/></svg></button></nav>
       <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Shove It: Push your luck." /><progress max="1" value="0" aria-label="Loading"></progress></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
