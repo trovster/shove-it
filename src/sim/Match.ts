@@ -23,6 +23,8 @@ export class Match {
   /** How many pucks each side has. */
   readonly each: number
   private wait = 0
+  /** Keeps everybody looking at the last puck, for as long as there is something to say about it. */
+  hold = false
   private hung = new Set<number>()
 
   constructor(board: Board = BOARDS[0], { score = [0, 0], first = 0, each = 4 }: { score?: [number, number]; first?: Side; each?: number } = {}) { this.board = board; this.each = each; this.score = [...score]; this.first = this.turn = first; this.rack(); this.hand() }
@@ -52,7 +54,7 @@ export class Match {
         else if (hangs(p) && !this.hung.has(p.id)) { this.hung.add(p.id); events.push({ type: 'hang', id: p.id }) }
       }
       events.push({ type: 'stopped', side: this.turn, id: this.shoved }); this.phase = 'look'; this.wait = events.some(e => e.type === 'hang') ? LOOK + 1.1 : LOOK
-    } else if (this.phase === 'look' && (this.wait -= STEP) <= 0) {
+    } else if (this.phase === 'look' && (this.wait -= STEP) <= 0 && !this.hold) {
       if (this.played < this.each * 2) { this.turn = 1 - this.turn as Side; this.hand(); this.phase = 'aim'; events.push({ type: 'turn', side: this.turn }); return events }
       this.last = count(this.board.id, this.table.pucks)
       if (this.last) this.score[this.last.side] += this.last.points

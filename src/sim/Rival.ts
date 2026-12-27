@@ -10,8 +10,8 @@ export type Level = (typeof LEVELS)[number]
 /** speed and angle: how wrong each can be, as a share and in radians. knocks: whether it thinks of hitting yours. ahead: whether it thinks of what you'll do next. */
 export interface Player { speed: number; angle: number; knocks: boolean; ahead: boolean }
 export const RIVALS: Record<Level, Player & { name: string; line: string }> = {
-  easy: { name: 'Easy', line: 'Thinks it’s a coaster.', speed: 0.12, angle: 0.06, knocks: false, ahead: false },
-  medium: { name: 'Medium', line: 'Has a favourite end.', speed: 0.08, angle: 0.045, knocks: true, ahead: false },
+  easy: { name: 'Easy', line: 'Thinks it’s a coaster.', speed: 0.38, angle: 0.17, knocks: false, ahead: false },
+  medium: { name: 'Medium', line: 'Has a favourite end.', speed: 0.2, angle: 0.09, knocks: true, ahead: false },
   hard: { name: 'Hard', line: 'Brings its own wax.', speed: 0.025, angle: 0.01, knocks: true, ahead: true },
 }
 

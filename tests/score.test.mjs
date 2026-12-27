@@ -19,6 +19,7 @@ test('the Rink', () => {
   assert.equal(rink([0, 0, 4]), undefined); assert.deepEqual(rink([0, 0, TEE]), [0, 1])
   assert.deepEqual(rink([0, 0, TEE], [0, 0.2, TEE], [1, 0.4, TEE]), [0, 2]); assert.deepEqual(rink([0, 0.45, 5.4], [1, 0.1, TEE], [0, 0, TEE + 0.2]), [1, 1])
 })
+test('nobody goes until the last remark is over', () => { const m = new Match(undefined, { each: 2 }), run = n => { for (let i = 0; i < n; i++) m.step() }; m.hold = true; m.shove({ x: 0, y: 1, angle: 0, speed: 3 }); run(3000); assert.equal(m.phase, 'look'); m.hold = false; run(1); assert.equal(m.phase, 'aim'); assert.equal(m.turn, 1) })
 test('whoever wins an end goes first in the next one', () => {
   const m = new Match(undefined, { each: 1 }), wait = until => { for (let i = 0; i < 5000; i++) for (const e of m.step()) if (e.type === until) return e }
   assert.equal(m.turn, 0); m.shove({ x: 0, y: 1, angle: 0, speed: 3 }); wait('turn'); assert.equal(m.turn, 1); m.shove({ x: 0.3, y: 1, angle: 0, speed: 3.1 })

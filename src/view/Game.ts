@@ -39,6 +39,8 @@ const PHONE = 228
 const BOT = { line: 1, back: 0.3, run: 0.5 }
 /** The keyboard: how fast left and right line up and aim, and how long full power takes. */
 const KEYS = { line: 0.55, aim: 0.22, widest: 0.25, power: 1.3 }
+/** Seconds that a remark is up for, and how much of that it spends going away. */
+const SAY = 2.2, FADE = 0.25
 /** Seconds to gather the pucks up for the next round. */
 const SWAP = 1
 /** A puck on its way down, in scene units a second for `vz`. */
@@ -130,7 +132,7 @@ export class Game {
     this.stage.scene.add(this.table.root, this.effects.root, this.line, ...this.pushers)
     this.input = new Input(ui.hud, {
       // Past the line is for aiming, and behind it is for shoving.
-      down: (t, at) => { if (!this.mine) return; this.aiming = stage.fromScreen(at).y > LINE; if (this.aiming) this.aimAt(at); else { this.shove.start(t); this.look = 0 } },
+      down: (t, at) => { if (!this.mine) return; this.aiming = stage.fromScreen(at).y > LINE; if (this.aiming) this.aimAt(at); else { this.shove.start(t); this.ready() } },
       drag: (t, by, at) => { if (!this.mine) return; if (this.aiming) { this.aimAt(at); return } const { scale } = this.stage, d = this.stage.world(by), shot = this.shove.move(t, d.x / scale, d.y / scale, this.gain); if (shot) this.go(shot) },
       way: screen => stage.world(screen),
       up: t => { this.aiming = false; if (!this.mine) return; const shot = this.shove.end(t, this.gain); if (shot) this.go(shot) },
@@ -231,7 +233,7 @@ export class Game {
     if (link?.hosting) link.sure({ start: this.games, board: board.id } satisfies Message)
     this.inbox = []; this.shoved = 0; this.show('playing')
     this.play(new Match(board, { first: this.games % 2 ? 0 : 1, ...(link ? {} : { score: from.length === 2 ? from : [0, 0], each: clamp(Number(options.get('pucks')) || 4, 1, 4) }) }), again)
-    this.input.clear(); this.sound?.setActive(true); this.say('first'); (document.activeElement as HTMLElement | null)?.blur()
+    this.input.clear(); this.sound?.setActive(true); this.say('first'); if (!again) this.look = SAY; (document.activeElement as HTMLElement | null)?.blur()
     this.ui.rules.textContent = board.id === 'rink' ? 'Nearest the middle scores: one for each puck that beats their best. First to 6.' : 'Only the furthest side scores, for every puck that beats their best. Hanging over the end is 4. First to 15.'
   }
   /** Points the pusher at somewhere on the screen. If it's looking at the far end, it stays for a moment. */
@@ -333,7 +335,9 @@ export class Game {
     for (const e of match.shove(shot)) this.hear(e)
   }
 
-  private say(when: When) { const text = remark(when, this.match.board.id === 'rink'), { ui } = this; ui.remark.textContent = text; ui.remark.toggleAttribute('data-show', true); this.saying = 2.3; ui.status.textContent = `Blue ${this.match.score[0]}, red ${this.match.score[1]}. ${text}` }
+  private say(when: When) { const text = remark(when, this.match.board.id === 'rink'), { ui } = this; ui.remark.textContent = text; ui.remark.toggleAttribute('data-show', true); this.saying = SAY; ui.status.textContent = `Blue ${this.match.score[0]}, red ${this.match.score[1]}. ${text}` }
+  /** You've started, so there's no more waiting about. */
+  private ready() { this.look = 0; if (this.saying) this.hushUp() }
   private hushUp() { this.ui.remark.removeAttribute('data-show'); this.saying = 0 }
   private tell() {
     const { ui, match } = this, [yours, theirs] = match.score
@@ -393,7 +397,7 @@ export class Game {
     this.view(dt, canvas.clientWidth, canvas.clientHeight)
     this.pieces(dt); this.effects.update(dt)
     if (state === 'playing') this.hud()
-    if (this.saying && (this.saying -= dt) <= 0) this.hushUp()
+    if (this.saying) { this.saying = Math.max(0, this.saying - dt); if (this.saying < FADE) ui.remark.removeAttribute('data-show') }
     if (this.over && (this.over += dt) > 0.6) { this.over = 0; this.finish() }
 
     // Nobody cheers for a hanger until they're sure of it.
@@ -423,15 +427,17 @@ export class Game {
       if (run) this.runUp(run, dt)
       else if (this.mine) {
         const side = input.sideways
+        if (side || input.power) this.ready()
         if (input.power && side) shove.target = undefined
         if (input.power) { const t = (this.power ? Math.abs(this.power) : 0) + dt / KEYS.power; this.power = t > 1 ? 0.01 : t; this.angle = clamp(this.angle + side * KEYS.aim * dt, -KEYS.widest, KEYS.widest); shove.y = HOME - (HOME - BACK) * this.power }
-        else if (side) { shove.x = clamp(shove.x + side * KEYS.line * dt, -HALF + PUCK, HALF - PUCK); this.look = 0 }
+        else if (side) { shove.x = clamp(shove.x + side * KEYS.line * dt, -HALF + PUCK, HALF - PUCK) }
         if (shove.target) this.angle = shove.angle
         else if (shove.held && !input.power) this.angle += (shove.angle - this.angle) * Math.min(1, dt * 30)
         if (!shove.held && !input.power) { shove.y += (HOME - shove.y) * (1 - Math.exp(-dt * 9)); if (!shove.target) this.angle *= Math.exp(-dt * 6) }
       }
     }
     this.keepInTouch()
+    match.hold = this.saying > 0 // the camera waits until it has gone
     this.owed += dt
     while (this.owed >= STEP) { this.owed -= STEP; for (const e of this.match.step()) this.hear(e) }
   }

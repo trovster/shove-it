@@ -5,8 +5,11 @@ import { mulberry32 } from '../src/sim/Noise.ts'
 import { RIVALS, choose } from '../src/sim/Rival.ts'
 import { BOARDS } from '../src/sim/Score.ts'
 
+/** And somebody who has never played before, more or less. */
+const PLAYERS = { ...RIVALS, beginner: { speed: 0.3, angle: 0.08, knocks: false, ahead: false } }
+
 export function match(a, b, board, seed) {
-  const m = new Match(board, { first: seed % 2 }), random = mulberry32(seed), players = [RIVALS[a], RIVALS[b]], n = { shots: 0, fell: 0, hangs: 0, ends: 0, blank: 0, time: 0 }
+  const m = new Match(board, { first: seed % 2 }), random = mulberry32(seed), players = [PLAYERS[a], PLAYERS[b]], n = { shots: 0, fell: 0, hangs: 0, ends: 0, blank: 0, time: 0 }
   while (m.phase !== 'over' && n.ends < 200) {
     if (m.phase === 'aim') { m.shove(choose(m, players[m.turn], random)); n.shots++; n.time += 2 }
     for (const e of m.step()) { if (e.type === 'fall') n.fell++; if (e.type === 'hang') n.hangs++; if (e.type === 'count') { n.ends++; if (!e.count) n.blank++ } }
@@ -23,7 +26,7 @@ if (process.argv[1]?.endsWith('bots.mjs')) {
   const [n = '40', job] = process.argv.slice(2)
   if (job) { const [a, b, i] = JSON.parse(job); console.log(JSON.stringify(matches(a, b, BOARDS[i], +n))) }
   else {
-    const jobs = [0, 1].flatMap(i => [['easy', 'easy', i], ['medium', 'easy', i], ['hard', 'medium', i]]), rows = await Promise.all(jobs.map(j => new Promise((ok, no) => execFile(process.execPath, [process.argv[1], n, JSON.stringify(j)], (e, out) => e ? no(e) : ok(JSON.parse(out))))))
+    const jobs = [0, 1].flatMap(i => [['beginner', 'easy', i], ['easy', 'easy', i], ['medium', 'easy', i], ['hard', 'medium', i]]), rows = await Promise.all(jobs.map(j => new Promise((ok, no) => execFile(process.execPath, [process.argv[1], n, JSON.stringify(j)], (e, out) => e ? no(e) : ok(JSON.parse(out))))))
     console.table(rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(2) : v]))))
   }
 }
