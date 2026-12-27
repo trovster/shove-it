@@ -1,7 +1,7 @@
 import { clamp } from './Noise.ts'
 import { HALF, LINE, PUCK, speedFor } from './Table.ts'
 
-/** Where a puck leaves the mallet, which way (0 is straight, and to the right is more) and how fast. */
+/** Where a puck leaves the pusher, which way (0 is straight, and to the right is more) and how fast. */
 export interface Shot { x: number; y: number; angle: number; speed: number }
 /** Where the puck waits, and how far back it can be pulled. */
 export const HOME = 0.52
@@ -35,10 +35,12 @@ function slope(samples: readonly Sample[], of: 'x' | 'y') {
   return under ? top / under : 0
 }
 
-/** A puck in front of a mallet, in front of a finger. */
+/** A puck in front of a pusher, in front of a finger. */
 export class Shove {
   x: number
   y = HOME
+  /** Somewhere past the line to aim for, instead of the way that the finger goes. */
+  target?: { x: number; y: number }
   private path: Sample[] = []
   constructor(x = 0) { this.x = x }
   /** A finger landed. */
@@ -59,11 +61,19 @@ export class Shove {
   }
   /** The finger has gone, perhaps still moving. */
   end(t: number, gain = 1): Shot | undefined { const last = this.path.at(-1), shot = last && t - last.t < 0.05 ? this.let(last.t, gain) : undefined; this.path = []; return shot }
+  /** The last few places, and always at least two, in case a frame was dropped. */
+  private since(at: number, long: number) { return this.path.slice(Math.max(0, this.path.findLastIndex(p => p.t <= at - long))) }
   private let(at: number, gain: number) {
-    // The last few, and always at least two, in case a frame was dropped.
-    const since = (long: number) => { const from = this.path.findLastIndex(p => p.t <= at - long); return this.path.slice(Math.max(0, from < 0 ? 0 : from)) }
-    const fast = since(FEEL.look), wide = since(FEEL.aim), vx = slope(fast, 'x') * gain, vy = slope(fast, 'y') * gain
-    return shot(this.x, this.y, vx, vy, Math.atan2(slope(wide, 'x'), slope(wide, 'y')))
+    const fast = this.since(at, FEEL.look), wide = this.since(at, FEEL.aim), vx = slope(fast, 'x') * gain, vy = slope(fast, 'y') * gain
+    const s = shot(this.x, this.y, vx, vy, Math.atan2(slope(wide, 'x'), slope(wide, 'y')))
+    return s && this.target ? { ...s, angle: this.angle } : s
+  }
+  /** Which way it would go if it went now. Pulling back is straight. */
+  get angle() {
+    const { target } = this
+    if (target) return clamp(Math.atan2(target.x - this.x, target.y - LINE), -FEEL.widest, FEEL.widest)
+    const wide = this.since(this.path.at(-1)?.t ?? 0, FEEL.aim), vy = slope(wide, 'y')
+    return vy > 0.15 ? clamp(Math.atan2(slope(wide, 'x'), vy) * FEEL.straight, -FEEL.widest, FEEL.widest) : 0
   }
   get held() { return this.path.length > 0 }
 }

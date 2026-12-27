@@ -4,8 +4,8 @@ export const STEP = 1 / 120
 export const HALF = 0.5
 export const LONG = 6
 export const PUCK = 0.1
-/** The red line, where the mallet has to stop. */
-export const LINE = 1
+/** The red line, where the pusher has to stop. It's also where the 2 starts for whoever is coming the other way, so both ends are marked the same. */
+export const LINE = 1.05
 export const RULES = {
   /** How quickly a puck slows down, and how much of a knock is passed on. */
   slow: 1.05, bounce: 0.9,

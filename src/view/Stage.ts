@@ -25,6 +25,8 @@ export class Stage {
   sees = 1
   /** In landscape the table is turned a quarter, with your end on the right. */
   turned = false
+  /** Every other round is played back the other way, from the top or the left. */
+  flipped = false
   private ratio = Math.min(devicePixelRatio, 2)
   private slow = { time: 0, frames: 0 }
 
@@ -54,19 +56,23 @@ export class Stage {
     this.scale = Math.min(short / (1 + AROUND * 2), long / 2.35) * zoom; this.sees = long / this.scale
     this.middle = { x: width / 2 + shift.x, y: height / 2 + shift.y }
     const { camera, lamp } = this, y = this.focus * K
-    camera.position.set(0, y, height / this.scale * K / 2 / SLOPE); camera.up.set(turned ? 1 : 0, turned ? 0 : 1, 0); camera.lookAt(0, y, 0)
+    camera.position.set(0, y, height / this.scale * K / 2 / SLOPE); camera.up.set(Math.sin(this.angle), Math.cos(this.angle), 0); camera.lookAt(0, y, 0)
     camera.aspect = width / height
     camera.setViewOffset(width, height, -shift.x, -shift.y, width, height)
     // The lamp hangs towards the top left of the screen.
-    const from = this.world({ x: -7, y: 6 })
-    lamp.position.set(from.x, y + from.y, 25); lamp.target.position.set(0, y, 0)
+    const sin = Math.sin(this.angle), cos = Math.cos(this.angle)
+    lamp.position.set(6 * sin - 7 * cos, y + 7 * sin + 6 * cos, 25); lamp.target.position.set(0, y, 0)
   }
+  /** How far round the camera is, clockwise. */
+  get angle() { return (this.flipped ? Math.PI : 0) + (this.turned ? Math.PI / 2 : 0) }
   /** Where the camera goes to see each end. */
   get near() { return Math.min(LONG / 2, this.sees / 2 - AROUND) }
   get far() { return Math.max(LONG / 2, LONG + AROUND - this.sees / 2) }
   /** Turns a direction on the screen (y is up) into one on the table. */
-  world({ x, y }: World): World { return this.turned ? { x: y, y: -x } : { x, y } }
-  toScreen(x: number, y: number): World { const { middle: m, scale: s } = this, along = y - this.focus; return this.turned ? { x: m.x - along * s, y: m.y - x * s } : { x: m.x + x * s, y: m.y - along * s } }
+  world({ x, y }: World): World { const [a, b] = this.turned ? [y, -x] : [x, y]; return this.flipped ? { x: -a, y: -b } : { x: a, y: b } }
+  /** Where on the table a place on the screen is. */
+  fromScreen({ x, y }: World): World { const { middle: m, scale: s } = this, at = this.world({ x: (x - m.x) / s, y: (m.y - y) / s }); return { x: at.x, y: at.y + this.focus } }
+  toScreen(x: number, y: number): World { const { middle: m } = this, s = this.flipped ? -this.scale : this.scale, along = y - this.focus; return this.turned ? { x: m.x - along * s, y: m.y - x * s } : { x: m.x + x * s, y: m.y - along * s } }
 
   render() { this.renderer.render(this.scene, this.camera) }
 

@@ -1,10 +1,10 @@
-import { LONG, PUCK } from './Table.ts'
+import { LINE, LONG, PUCK } from './Table.ts'
 import type { Puck, Side } from './Table.ts'
 
 /** Where each zone starts, and what it's worth. */
 export const ZONES = [{ from: 4.05, points: 1 }, { from: 4.95, points: 2 }, { from: 5.55, points: 3 }] as const
-/** The middle of the Rink's rings, and the size of each. */
-export const TEE = 5.05
+/** The middle of the Rink's rings, on the red line of whoever is at that end, and the size of each. */
+export const TEE = LONG - LINE
 export const RINGS = [0.45, 0.3, 0.15, 0.05] as const
 
 export const BOARDS = [

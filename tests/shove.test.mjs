@@ -16,6 +16,11 @@ test('the same finger is the same shot, however often it is seen', () => { for (
 test('a dropped frame makes no difference', () => { const whole = finger(3.8); for (let drop = 18; drop < 28; drop++) near(finger(3.8, { drop }).speed, whole.speed, 0.03, `without ${drop}`) })
 test('hard and soft are evened out, so each distance is easier to find', () => { const reach = v => finger(v).speed ** 2 / 2 / RULES.slow; const grow = reach(3.99) / reach(3.8); assert.ok(grow < 1.05 ** 1.5, `5% harder goes ${grow} times as far`) })
 test('it goes the way that the finger did', () => { assert.ok(Math.abs(finger(3.8).angle) < 1e-9); const right = finger(3.8, { angle: 0.2 }); assert.ok(right.angle > 0.05 && right.angle < 0.2); assert.ok(finger(3.8, { angle: 1.2 }).angle <= FEEL.widest) })
+test('the pusher points the way that it will go', () => { const s = new Shove(); s.start(0); assert.equal(s.angle, 0); for (let i = 1; i < 8; i++) s.move(i / 60, -0.01, -0.02); assert.equal(s.angle, 0, 'pulling back is straight'); for (let i = 8; i < 14; i++) s.move(i / 60, 0.01, 0.03); assert.ok(s.angle > 0.05 && s.angle <= FEEL.widest); s.end(1); assert.equal(s.angle, 0) })
+test('it goes to where it was aimed, whichever way the finger went', () => {
+  for (const [x, y] of [[0.4, 5], [-0.3, 3], [0, 4]]) { const s = new Shove(); s.target = { x, y }; s.start(0); let shot; for (let i = 1; !shot && i < 60; i++) shot = s.move(i / 60, 0.004, 0.06); assert.ok(Math.abs(shot.x + Math.tan(shot.angle) * (y - LINE) - x) < 1e-9, `${x}, ${y}`); assert.equal(shot.y, LINE) }
+  const s = new Shove(); s.target = { x: 0.5, y: 1.3 }; assert.equal(s.angle, FEEL.widest)
+})
 test('a slow puck stays at the line, and a finger can leave early', () => { assert.equal(finger(0.7), undefined); assert.ok(finger(3.8, { lift: 0.36 })?.y < LINE); const s = new Shove(); s.start(0); s.move(0.1, 0, 0.1); assert.equal(s.end(0.6), undefined, 'it was held still') })
 test('a bigger screen needs no more of a push', () => near(finger(1.9, { gain: 2 }).speed, finger(3.8).speed, 0.04, 'twice the size'))
 test('the keys can reach every zone', () => { const reach = p => LINE + powered(0, p, 0).speed ** 2 / 2 / RULES.slow; assert.ok(reach(0) < RULES.halfway && reach(0.7) > 5.4 && reach(1) > 6) })

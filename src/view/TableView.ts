@@ -12,18 +12,21 @@ import { GUTTER, K, RAIL } from './Stage.ts'
 const DETAIL = 640
 const PLANKS = ['#efb96f', '#e9ae60', '#f2c07a', '#e6a959', '#efb567', '#ebb164', '#f1bd74']
 export const DEEP = -0.75
+/** How wide the carpet is, in table widths. It shows on both sides while the view turns round. */
+const WIDE = 5
 
 const canvasOf = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c }
 const picture = (canvas: HTMLCanvasElement) => { const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace; map.anisotropy = 4; return map }
 
-/** Paints a board, in table widths. `turned` keeps the numbers upright on the screen. */
+/** Paints a board, in table widths. `turned` keeps the numbers upright on the screen. Both ends have the same marks, because each round is played back the other way. */
 export function paint(board: Board['id'], ctx: CanvasRenderingContext2D, turned: boolean, plain = false) {
-  const rink = board === 'rink', line = (y: number, wide: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(-HALF, y - wide / 2, 1, wide) }
+  const rink = board === 'rink', ends = (draw: (far: boolean) => void) => { for (const far of [true, false]) { ctx.save(); if (!far) { ctx.translate(0, LONG); ctx.rotate(Math.PI) } draw(far); ctx.restore() } }, line = (y: number, wide: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(-HALF, y - wide / 2, 1, wide) }
   if (rink) {
     ctx.fillStyle = '#e4eef4'; ctx.fillRect(-HALF, 0, 1, LONG)
     if (!plain) { const random = mulberry32(8); for (let i = 0; i < 2600; i++) { ctx.fillStyle = i % 2 ? 'rgb(255 255 255 / 0.7)' : 'rgb(120 160 190 / 0.16)'; ctx.beginPath(); ctx.arc(random() - 0.5, random() * LONG, 0.003 + random() * 0.006, 0, 7); ctx.fill() } }
-    RINGS.forEach((r, i) => { ctx.fillStyle = ['#2f6fc4', '#eef5f9', '#d2403a', '#eef5f9'][i]!; ctx.beginPath(); ctx.arc(0, TEE, r, 0, 7); ctx.fill() })
-    ctx.fillStyle = 'rgb(30 50 80 / 0.55)'; ctx.fillRect(-0.004, LINE, 0.008, LONG - LINE); line(TEE, 0.008, 'rgb(30 50 80 / 0.55)'); line(RULES.halfway, 0.035, '#2f6fc4'); line(LINE, 0.03, '#d2403a')
+    ends(() => { RINGS.forEach((r, i) => { ctx.fillStyle = ['#2f6fc4', '#eef5f9', '#d2403a', '#eef5f9'][i]!; ctx.beginPath(); ctx.arc(0, TEE, r, 0, 7); ctx.fill() }) })
+    ends(() => line(LINE, 0.022, '#d2403a'))
+    ctx.fillStyle = 'rgb(30 50 80 / 0.55)'; ctx.fillRect(-0.004, 0, 0.008, LONG); line(RULES.halfway, 0.035, '#2f6fc4')
     return
   }
   const wide = 1 / PLANKS.length
@@ -36,10 +39,13 @@ export function paint(board: Board['id'], ctx: CanvasRenderingContext2D, turned:
     if (i) { ctx.fillStyle = 'rgb(140 82 30 / 0.55)'; ctx.fillRect(x - 0.002, 0, 0.004, LONG) }
   })
   const red = '#8c211c'
-  line(LINE, 0.022, red); for (const z of ZONES) line(z.from, 0.012, red)
-  ctx.fillStyle = red; ctx.globalAlpha = 0.85; ctx.font = '900 0.34px "Fraunces Variable"'; ctx.textAlign = 'center'
-  ZONES.forEach((z, i) => { ctx.save(); ctx.translate(0, (z.from + (ZONES[i + 1]?.from ?? LONG)) / 2); if (turned) ctx.rotate(-Math.PI / 2); ctx.scale(1, -1); ctx.fillText(String(z.points), 0, 0.115); ctx.restore() })
-  ctx.globalAlpha = 1
+  ctx.font = '900 0.34px "Fraunces Variable"'; ctx.textAlign = 'center'
+  ends(far => {
+    for (const z of ZONES) line(z.from, 0.012, red)
+    line(LINE, 0.026, '#cf2a25')
+    ctx.fillStyle = red; ctx.globalAlpha = 0.85
+    ZONES.forEach((z, i) => { ctx.save(); ctx.translate(0, (z.from + (ZONES[i + 1]?.from ?? LONG)) / 2); ctx.rotate((far ? 0 : Math.PI) - (turned ? Math.PI / 2 : 0)); ctx.scale(1, -1); ctx.fillText(String(z.points), 0, 0.115); ctx.restore() })
+  })
 }
 
 /** A nod to the Overlook Hotel's carpet, in our own hexagons: each opens into the one below it. The same as in brand/scene.html. */
@@ -49,9 +55,9 @@ function carpet() {
   ctx.scale(k, k); ctx.fillStyle = '#3b120e'; ctx.fillRect(0, 0, W, H * 1.5)
   for (const [a, b] of [[0, -0.25], [1, -0.25], [0.5, 0.5], [0, 1.25], [1, 1.25]] as const) { const x = a * W, y = b * H; hex(x, y, 0.9, '#d8641f'); hex(x, y, 0.66, '#3b120e'); ctx.fillRect(x - 9, y, 18, H / 2); hex(x, y, 0.4, '#b3261f') }
   const map = picture(c); map.wrapS = map.wrapT = RepeatWrapping
-  const wide = 2.2, long = LONG + 4, tile = 0.17
-  map.repeat.set(wide / tile, long / (tile * H * 1.5 / W))
-  const mesh = new Mesh(new PlaneGeometry(wide * K, long * K), new MeshStandardMaterial({ map, normalMap: bumps('felt', 5, 22), roughness: 1, envMapIntensity: 0 }))
+  const long = LONG + 4, tile = 0.17
+  map.repeat.set(WIDE / tile, long / (tile * H * 1.5 / W))
+  const mesh = new Mesh(new PlaneGeometry(WIDE * K, long * K), new MeshStandardMaterial({ map, normalMap: bumps('felt', 5, 22), roughness: 1, envMapIntensity: 0 }))
   mesh.position.set(0, LONG / 2 * K, -3); mesh.receiveShadow = true
   return mesh
 }
@@ -77,14 +83,16 @@ export class TableView {
   }
   /** One lamp after another. It is dark in between, over everything. */
   private pools() {
-    const long = LONG + 4, c = canvasOf(96, 96 * long / 2.2), ctx = c.getContext('2d')!
-    ctx.setTransform(96 / 2.2, 0, 0, 96 / 2.2, 48, 0); ctx.fillStyle = 'rgb(20 8 4 / 0.62)'; ctx.fillRect(-2, 0, 4, long)
+    const long = LONG + 4, s = 44, c = canvasOf(s * WIDE, s * long), ctx = c.getContext('2d')!
+    ctx.setTransform(s, 0, 0, s, s * WIDE / 2, 0); ctx.fillStyle = 'rgb(20 8 4 / 0.62)'; ctx.fillRect(-WIDE / 2, 0, WIDE, long)
     ctx.globalCompositeOperation = 'destination-out'
     for (const y of [0.55, 2.2, 3.85, 5.5]) { const from = long - (y + 2), light = ctx.createRadialGradient(0, from, 0.15, 0, from, 1.25); light.addColorStop(0, 'rgb(0 0 0 / 1)'); light.addColorStop(0.5, 'rgb(0 0 0 / 0.7)'); light.addColorStop(1, 'rgb(0 0 0 / 0)'); ctx.fillStyle = light; ctx.fillRect(-2, from - 1.3, 4, 2.6) }
-    const mesh = new Mesh(new PlaneGeometry(2.2 * K, long * K), new MeshBasicMaterial({ map: picture(c), transparent: true, depthWrite: false, depthTest: false }))
+    const mesh = new Mesh(new PlaneGeometry(WIDE * K, long * K), new MeshBasicMaterial({ map: picture(c), transparent: true, depthWrite: false, depthTest: false }))
     mesh.position.set(0, LONG / 2 * K, 1.2); mesh.renderOrder = 5
     return mesh
   }
+  /** Turns the whole room round, about the middle of the table. */
+  turn(over: boolean) { const { root } = this; root.rotation.z = over ? Math.PI : 0; root.position.y = over ? LONG * K : 0 }
   show(board: Board['id'], turned: boolean) {
     if (this.shown === board + turned) return
     this.shown = board + turned

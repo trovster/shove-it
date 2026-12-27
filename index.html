@@ -123,6 +123,7 @@
           <fieldset class="levels" id="who"><legend>Who’s playing</legend></fieldset>
           <p id="who-line" class="line" role="status"></p>
           <button id="go" class="big" type="button">Shove off</button>
+          <button id="multiplayer" class="small" type="button">Multiplayer</button>
         </div>
       </main>
 
@@ -149,15 +150,24 @@
       <section id="paused" class="screen" aria-labelledby="paused-title">
         <div class="card mat">
           <h2 id="paused-title">Hold my pint.</h2>
-          <dl class="for-touch"><div><dt>Shove</dt><dd>Pull back a little, then push forwards. It goes at the red line.</dd></div><div><dt>Look</dt><dd>Tap the little table to see the far end.</dd></div></dl>
+          <dl class="for-touch"><div><dt>Shove</dt><dd>Pull back a little, then push forwards. It goes at the red line.</dd></div><div><dt>Aim</dt><dd>Tap where you want it to go, past the red line. Or push at an angle.</dd></div><div><dt>Look</dt><dd>Tap the little table to see the far end.</dd></div></dl>
           <dl class="for-keys">
-            <div><dt>Mouse</dt><dd>Hold, pull back a little, then push forwards.</dd></div>
-            <div><dt>Keys</dt><dd><kbd>←</kbd><kbd>→</kbd> line it up. Hold <kbd>↑</kbd> for power, and let go. <kbd>Esc</kbd> changes your mind.</dd></div>
+            <div><dt>Mouse</dt><dd>Click past the red line to aim. Then hold, pull back a little, and push.</dd></div>
+            <div><dt>Keys</dt><dd>Hold the arrow that points down the table for power, and let go. The arrows to each side line it up, or aim while you hold it. <kbd>Esc</kbd> changes your mind.</dd></div>
             <div><dt>Pause, mute</dt><dd><kbd>P</kbd> <kbd>M</kbd></dd></div>
           </dl>
           <p id="rules"></p>
           <button id="resume" class="big" type="button">Carry on</button>
           <div class="row"><button id="leave" class="small" type="button">Leave the game</button></div>
+        </div>
+      </section>
+
+      <section id="meeting" class="screen" aria-labelledby="meeting-title">
+        <div class="card mat">
+          <h2 id="meeting-title"></h2>
+          <canvas id="code" role="img" aria-label="QR code that opens this game on another device"></canvas>
+          <p id="meeting-line" role="status"></p>
+          <button id="meeting-leave" class="small" type="button"><span></span></button>
         </div>
       </section>
 

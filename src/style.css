@@ -89,6 +89,7 @@ label:has(:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px;
 /* One dot for each puck still to go. */
 #scores i { width: calc(var(--left-over) * 10px); height: 7px; background: radial-gradient(circle 3.5px, #fff 90%, transparent) 0 0 / 10px 7px; }
 #strip { position: absolute; z-index: 1; right: calc(10px + var(--right)); top: 43%; translate: 0 -50%; padding: 3px; border-radius: 9px; background: #5b2c14; box-shadow: 0 0 0 1.5px #e9bf6299, 0 4px 10px rgb(0 0 0 / 0.5); }
+.flipped #strip { top: 57%; }
 #strip canvas { display: block; width: auto; height: min(42vh, 330px); border-radius: 6px; pointer-events: none; }
 #marks b { position: absolute; translate: -50% -50%; color: #fff; font-size: 40px; font-weight: 900; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; pointer-events: none; animation: mark 0.45s cubic-bezier(0.3, 1.9, 0.6, 1) backwards; }
 @keyframes mark { from { opacity: 0; scale: 0.2; } }
@@ -103,16 +104,20 @@ label:has(:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px;
 
 /* Cards */
 .screen { position: absolute; inset: 0; display: flex; padding: calc(14px + var(--top)) calc(14px + var(--right)) calc(14px + var(--bottom)) calc(14px + var(--left)); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
-#app[data-state='results'] #results, #app[data-state='paused'] #paused { opacity: 1; visibility: visible; transition: opacity 0.2s; }
-#paused { background: rgb(20 9 5 / 0.55); }
+#app[data-state='results'] #results, #app[data-state='paused'] #paused, #app[data-state='meeting'] #meeting { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+#paused, #meeting { background: rgb(20 9 5 / 0.55); }
 .card { margin: auto; width: min(100%, 390px); max-height: 100%; overflow-y: auto; padding: 26px 26px 26px; text-align: center; display: grid; gap: 12px; }
+/* At the end that you shoved from, so that you can still see how it finished. */
 #results .card { margin-bottom: 0; }
+.flipped #results .card { margin: 0 auto auto; }
 #app[data-state='results'] #results .card { animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1); }
 @keyframes pop { from { scale: 0.8; rotate: -4deg; } }
 h2 { font-size: 36px; font-weight: 900; line-height: 1.02; letter-spacing: -0.01em; color: var(--paint); }
 #verdict { font-size: 18px; }
 .final { display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 66px; font-weight: 900; line-height: 0.95; font-variant-numeric: lining-nums tabular-nums; }
 .final i { font-style: normal; font-size: 40px; color: var(--quiet); }
+/* One pixel to a square, blown up. Plain white, because some cameras are fussy. */
+#code { justify-self: center; width: min(100%, 260px); aspect-ratio: 1; border-radius: 10px; background: #fff; image-rendering: pixelated; }
 .you { color: var(--blue); } .them { color: var(--red); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .row > * { flex: 1; padding-inline: 10px; }
@@ -130,8 +135,10 @@ kbd { display: inline-block; min-width: 1.75em; padding: 1px 0.4em 2px; border: 
   .choose { left: auto; right: calc(max(3vw, 14px) + var(--right)); translate: none; width: min(43vw, 430px); top: 0; bottom: 0; height: max-content; margin: auto 0; }
   #app:not(:has(#splash:not(.done))) .logo { --wide: min(42vw, 62vh); left: calc((100% - min(43vw, 430px)) / 2 - 8px); top: 50%; }
   #results .card { margin-right: 0; margin-bottom: auto; }
+  .flipped #results .card { margin: auto auto auto 0; }
   #scores { grid-auto-flow: column; }
   #strip { right: auto; left: 50%; top: calc(8px + var(--top)); translate: -50%; }
+  .flipped #strip { left: 56%; top: calc(8px + var(--top)); }
   #strip canvas { height: auto; width: min(38vw, 420px); }
   #remark { left: 70%; top: 50%; max-width: 40vw; }
   .close-up #remark { left: 32%; top: 50%; }
@@ -142,12 +149,25 @@ kbd { display: inline-block; min-width: 1.75em; padding: 1px 0.4em 2px; border: 
   .pictures canvas { height: 44px; }
   .line { font-size: 14px; }
   .choose .big { min-height: 46px; font-size: 23px; }
+  /* The two buttons share a row. */
+  .choose { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .choose > :not(button) { grid-column: 1 / -1; }
+  .choose .small { margin-top: 4px; }
   .card { padding: 18px 24px; gap: 7px; width: min(52vw, 420px); }
   h2 { font-size: 30px; }
   .final { font-size: 48px; }
   .card .big { min-height: 46px; font-size: 21px; }
   .small { min-height: 44px; }
+  /* What to do goes beside what it's called, or there's no room for the buttons. */
+  #paused .card { width: min(76vw, 620px); }
+  #paused dl > div { display: grid; grid-template-columns: 6.5em 1fr; text-align: left; }
+  /* The code goes beside what it's for. */
+  #meeting .card:has(#code:not([hidden])) { width: min(100%, 540px); grid-template-columns: auto 1fr; column-gap: 22px; }
+  #code { grid-row: 1 / 4; width: min(62vh, 240px); }
+  #meeting :is(h2, p, button) { grid-column: -2; }
+  #meeting h2 { align-self: end; }
 }
+@media (max-height: 480px) and (min-aspect-ratio: 1) and (max-width: 740px) { .choose { padding-inline: 15px; } .levels { gap: 4px; } .levels label { font-size: 14px; } .line { font-size: 13px; } .choose .big { padding-inline: 8px; font-size: 19px; } .choose .small { padding-inline: 10px; font-size: 15px; } }
 @media (max-width: 380px) and (max-height: 700px) { .choose { padding: 16px 18px; gap: 5px; } .levels label { min-height: 44px; font-size: 16px; } .pictures canvas { height: 48px; } }
 
 .stats { position: absolute; left: calc(8px + var(--left)); bottom: calc(8px + var(--bottom)); padding: 4px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.55); color: #fff; font: 12px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none; }

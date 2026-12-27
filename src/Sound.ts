@@ -8,7 +8,6 @@ export class Sound {
   private master: GainNode
   private shots: GainNode
   private pink: AudioBuffer
-  private murmur: GainNode
   private hiss: GainNode
   private hissing: BiquadFilterNode
 
@@ -20,13 +19,6 @@ export class Sound {
     this.master.connect(limit).connect(ctx.destination)
     this.shots = ctx.createGain(); this.shots.gain.value = 2.2; this.shots.connect(this.master)
     this.pink = this.noise()
-    // The room: people talking, too far away to follow.
-    this.murmur = ctx.createGain(); this.murmur.gain.value = 0; this.murmur.connect(this.master)
-    for (const [f, wag] of [[310, 1.7], [520, 2.3], [860, 3.1]] as const) {
-      const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), depth = ctx.createGain()
-      s.buffer = this.pink; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5; g.gain.value = 0.5; l.frequency.value = wag; depth.gain.value = 0.35
-      s.connect(b).connect(g).connect(this.murmur); l.connect(depth).connect(g.gain); s.start(0, wag); l.start()
-    }
     // A puck on wax.
     this.hiss = ctx.createGain(); this.hiss.gain.value = 0; this.hissing = ctx.createBiquadFilter(); this.hissing.type = 'bandpass'; this.hissing.Q.value = 0.7
     const slide = ctx.createBufferSource(); slide.buffer = this.pink; slide.loop = true; slide.connect(this.hissing).connect(this.hiss).connect(this.master); slide.start()
@@ -42,8 +34,6 @@ export class Sound {
   }
   setMuted(muted: boolean) { this.master.gain.setTargetAtTime(muted ? 0 : LOUD, this.ctx.currentTime, 0.04) }
   setActive(active: boolean) { if (this.ctx instanceof AudioContext) void (active ? this.ctx.resume() : this.ctx.suspend()).catch(() => {}) }
-  /** How loud the room is, from 0 to 1. */
-  room(loud: number) { this.murmur.gain.setTargetAtTime(loud * 0.5, this.ctx.currentTime, loud ? 0.8 : 0.12) }
   /** How fast the fastest puck is going. The note falls as it slows, so you can hear where it will stop. */
   slide(speed: number) { const s = clamp(speed / 5, 0, 1), t = this.ctx.currentTime; this.hiss.gain.setTargetAtTime(s ? 0.06 + s * 0.42 : 0, t, 0.04); this.hissing.frequency.setTargetAtTime(350 + s * 3800, t, 0.04) }
 
@@ -62,7 +52,7 @@ export class Sound {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + Math.min(soft, length / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + length)
     s.connect(f).connect(g).connect(this.shots); s.start(t, Math.random() * 3); s.stop(t + length + 0.02)
   }
-  /** The mallet lets go of the puck. */
+  /** The pusher lets go of the puck. */
   shove(speed: number) { const s = clamp(speed / 5, 0.1, 1); this.hit(260, 0.09, 0.2 + s * 0.3, 'sine', 110); this.swish(900 + s * 1200, 400, 0.12, 0.3 + s * 0.6, 0.8) }
   /** Steel on steel, or stone on stone. `speed` is in table widths a second. */
   clack(speed: number, stone: boolean) {

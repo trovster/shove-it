@@ -18,14 +18,33 @@ export const LINES = {
   friends: ['Shake hands. Nicely.', 'One of you is buying.'],
 } as const
 export type When = keyof typeof LINES
+/** What it says instead on the Rink, which isn't a table and isn't made of wood. */
+const ICE: Record<string, string> = {
+  'No leaning on the table.': 'No leaning on the ice.',
+  'It’s only wood. Mostly.': 'It’s only water. Mostly.',
+  'They’ve cleared your table.': 'They’ve cleared your house.',
+  'It’s only a bit of wood.': 'It’s only a bit of ice.',
+  'Blame the wax.': 'Blame the ice.',
+  'You may lean on the table now.': 'You may lean on the ice now.',
+  'So close. The table heard you.': 'So close. The ice heard you.',
+}
 
 const last = new Map<When, string>()
 /** Something to say, and never the same thing twice running. */
-export function remark(when: When, random: () => number = Math.random): string {
+export function remark(when: When, rink = false, random: () => number = Math.random): string {
   const all: readonly string[] = LINES[when], others = all.length > 1 ? all.filter(l => l !== last.get(when)) : all, line = others[Math.floor(random() * others.length)]!
   last.set(when, line)
-  return line
+  return rink ? ICE[line] ?? line : line
 }
+
+/** What the card says while two devices find each other, or lose each other: a heading, a line and its button. */
+export const MEETING = {
+  waiting: ['Two can play.', 'Point the other phone’s camera at this. It helps to share the same Wi-Fi.', 'Never mind'],
+  joining: ['Pulling up a stool…', 'Looking for the other player.', 'Never mind'],
+  offline: ['Nobody’s picking up.', 'You both need the internet for a moment, just to be introduced.', 'Back to the start'],
+  silent: ['No answer.', 'Get on the same Wi-Fi, ask them for a new code, and scan that.', 'Back to the start'],
+  left: ['They’ve gone.', 'Either they left, or the Wi-Fi did.', 'Back to the start'],
+} as const
 
 /** The heading on the results. With two people, it says which colour. */
 export const punchline = ([you, them]: readonly [number, number], friend: boolean) => friend ? `${you > them ? 'Blue' : 'Red'} shoved it.` : you > them ? 'You shoved it.' : 'Pushed your luck.'
