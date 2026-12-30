@@ -6,7 +6,7 @@
 
 [![Play Shove It](play-the-game.svg)](https://shove-it.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/shove-it/)
+[Find out more](https://games.trovster.com/dog-and-duffer/shove-it/)
 
 Table shuffleboard from above. Four red pucks, four blue ones and one long, slippery table. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
