@@ -93,7 +93,7 @@ label:has(:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px;
 #strip canvas { display: block; width: auto; height: min(42vh, 330px); border-radius: 6px; pointer-events: none; }
 #marks b { position: absolute; translate: -50% -50%; color: #fff; font-size: 40px; font-weight: 900; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; pointer-events: none; animation: mark 0.45s cubic-bezier(0.3, 1.9, 0.6, 1) backwards; }
 @keyframes mark { from { opacity: 0; scale: 0.2; } }
-#remark { position: absolute; left: 50%; top: 70%; width: max-content; max-width: min(78vw, 480px); padding: 0.75em 1.15em 0.85em; translate: -50% -50%; rotate: -2.5deg; font-size: clamp(20px, 2.6vmin + 10px, 34px); font-weight: 800; line-height: 1.12; text-align: center; opacity: 0; scale: 0.7; pointer-events: none; transition: opacity 0.16s, scale 0.28s cubic-bezier(0.3, 1.9, 0.6, 1); }
+#remark { position: absolute; z-index: 1; left: 50%; top: 70%; width: max-content; max-width: min(78vw, 480px); padding: 0.75em 1.15em 0.85em; translate: -50% -50%; rotate: -2.5deg; font-size: clamp(20px, 2.6vmin + 10px, 34px); font-weight: 800; line-height: 1.12; text-align: center; opacity: 0; scale: 0.7; pointer-events: none; transition: opacity 0.16s, scale 0.28s cubic-bezier(0.3, 1.9, 0.6, 1); }
 .close-up #remark { top: 30%; }
 #remark[data-show] { opacity: 0.97; scale: 1; }
 #hint { position: absolute; left: 50%; bottom: calc(22px + var(--bottom)); translate: -50%; width: max-content; max-width: calc(100% - 32px); padding: 8px 18px 10px; border-radius: 22px; background: rgb(28 14 8 / 0.86); color: #fff; font-size: 17px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
